@@ -7,3 +7,10 @@ Then open `https://<your-user>.github.io/<repo>/`.
 each file under 20 MB. It must be served over http(s), not opened from disk.
 
 Note: jsDelivr serves HTML as plain text, so it can host `payload/` but cannot run `index.html`.
+
+## Run from jsDelivr
+jsDelivr serves `.html` as plain text, so use the loader. Save `play.html` anywhere and open it, or on any page run:
+
+    var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/gh/mhu87465-debug/eaglercraft-ipad@main/run.js';document.body.appendChild(s)
+
+The repo must be public for jsDelivr to serve it.
