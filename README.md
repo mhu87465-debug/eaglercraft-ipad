@@ -14,3 +14,8 @@ jsDelivr serves `.html` as plain text, so use the loader. Save `play.html` anywh
     var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/gh/mhu87465-debug/eaglercraft-ipad@main/run.js';document.body.appendChild(s)
 
 The repo must be public for jsDelivr to serve it.
+
+## Lite version (Minecraft 1.6.4 modpack, much lighter)
+`lite/` holds the lite build. Use `lite/play.html` (loads it from jsDelivr), or on any page:
+
+    var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/gh/mhu87465-debug/eaglercraft-ipad@main/lite/run.js';document.body.appendChild(s)
