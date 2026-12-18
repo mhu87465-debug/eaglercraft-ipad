@@ -22,3 +22,5 @@ The repo must be public for jsDelivr to serve it.
 
 ## Touch controls (lite)
 `lite/` now has built-in iPad/phone controls (`lite/touch.js`, inlined in `lite/index.html`): tap-to-click menus and inventory/crafting, left-side joystick, drag-to-look, tap to place / hold to mine, jump/sneak/sprint/fly/attack/use buttons, pause/chat/inventory/perspective/drop, shift-click and right-click toggles, hotbar taps, and a Bedrock-style settings panel (gear button: sensitivity, size, opacity, joystick style, left-handed, auto-sprint). Tested in emulated Chromium only. Add `?touch=1` to force on.
+
+**Note:** the large 26.2 build was moved to the `full-26.2` branch, because jsDelivr refuses packages over 50 MB and it blocked the lite files. `main` is lite only.
