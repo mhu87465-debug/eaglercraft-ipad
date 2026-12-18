@@ -1,12 +1,17 @@
 /* Touch controls for Eaglercraft (Bedrock-style): joystick, look pad, icon buttons, settings.
    Activates only on touch devices (or with ?touch=1). Emulates mouse capture, which iPad Safari lacks. */
-(function () {
+(function eagTouchMain() {
   "use strict";
-  var forced = /[?&]touch=1/.test(location.search);
+  var forced = /[?&]touch=1/.test(location.search) || !!window.__eagTouchForce;
   var nav = navigator;
-  var touchDev = forced || ((nav.maxTouchPoints || 0) > 0 &&
-    ((window.matchMedia && matchMedia("(pointer: coarse)").matches) || /iPad|iPhone|iPod|Macintosh|Android/.test(nav.userAgent)));
-  if (!touchDev) return;
+  var self = eagTouchMain;
+  var touchDev = forced || (nav.maxTouchPoints || 0) > 0 || "ontouchstart" in window ||
+    /iPad|iPhone|iPod|Android|Mobile/.test(nav.userAgent) || (/Macintosh/.test(nav.userAgent) && nav.maxTouchPoints > 1);
+  if (!touchDev) {
+    /* detection failed (e.g. a Bluetooth mouse is connected): switch on at the first finger touch */
+    window.addEventListener("touchstart", function f() { window.removeEventListener("touchstart", f, true); window.__eagTouchForce = true; self(); }, true);
+    return;
+  }
 
   /* ---------- emulated pointer lock (the game grabs the mouse in-world, releases it in menus) ---------- */
   var lockEl = null, locked = false;
