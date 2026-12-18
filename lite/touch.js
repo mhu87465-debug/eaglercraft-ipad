@@ -33,7 +33,9 @@
   var KEYS = {
     W: ["KeyW", "w", 87], A: ["KeyA", "a", 65], S: ["KeyS", "s", 83], D: ["KeyD", "d", 68],
     jump: ["Space", " ", 32], sneak: ["ShiftLeft", "Shift", 16], sprint: ["ControlLeft", "Control", 17],
-    inv: ["KeyE", "e", 69], chat: ["KeyT", "t", 84], drop: ["KeyQ", "q", 81], esc: ["Escape", "Escape", 27], f5: ["F5", "F5", 116]
+    inv: ["KeyE", "e", 69], chat: ["KeyT", "t", 84], drop: ["KeyQ", "q", 81], esc: ["Escape", "Escape", 27], f5: ["F5", "F5", 116],
+    pgup: ["PageUp", "PageUp", 33], pgdn: ["PageDown", "PageDown", 34], enter: ["Enter", "Enter", 13], bksp: ["Backspace", "Backspace", 8],
+    tab: ["Tab", "Tab", 9], left: ["ArrowLeft", "ArrowLeft", 37], right: ["ArrowRight", "ArrowRight", 39], up: ["ArrowUp", "ArrowUp", 38], down: ["ArrowDown", "ArrowDown", 40]
   };
   for (var n = 1; n <= 9; n++) KEYS["d" + n] = ["Digit" + n, "" + n, 48 + n];
   var down = {};
@@ -89,6 +91,7 @@
     "#eagtouch *{touch-action:none;-webkit-tap-highlight-color:transparent}" +
     "#eagtouch .b{position:absolute;pointer-events:auto;border-radius:50%;background:rgba(40,40,40,var(--op));color:#fff;border:2px solid rgba(255,255,255,calc(var(--op)*.8));display:flex;align-items:center;justify-content:center;box-sizing:border-box}" +
     "#eagtouch .b svg{width:56%;height:56%;fill:currentColor}" +
+    "#eagtouch .b span{font:bold 0.38em/1 sans-serif;font-size:calc(var(--u)*0.17);text-align:center;pointer-events:none}" +
     "#eagtouch .b.on{background:rgba(90,160,255,.85)}" +
     "#eagtouch .b:active{background:rgba(255,255,255,.35)}" +
     "#eagtouch[data-mode=play] .g{display:none}#eagtouch[data-mode=gui] .p{display:none}" +
@@ -108,7 +111,7 @@
   function u() { return Math.min(innerWidth, innerHeight) * 0.11 * cfg.size / 100; }
   function mk(name, icon, cls, size, side, x, y, onDown, onUp) {
     var el = document.createElement("div"); el.className = "b " + cls;
-    el.innerHTML = '<svg viewBox="0 0 24 24">' + ICON[icon] + "</svg>";
+    el.innerHTML = icon.indexOf("t:") === 0 ? "<span>" + icon.slice(2) + "</span>" : '<svg viewBox="0 0 24 24">' + ICON[icon] + "</svg>";
     function dn(e) { e.preventDefault(); e.stopPropagation(); onDown && onDown(el); }
     function up(e) { e.preventDefault(); e.stopPropagation(); onUp && onUp(el); }
     el.addEventListener("touchstart", dn, { passive: false });
@@ -140,6 +143,29 @@
   add("close", "close", "g", 0.85, "R", 0.3, "T0", tapBtn(function () { tapKey("esc"); }));
   var shiftB = add("shift", "shift", "g", 0.85, "R", 1.35, "T0", [function (el) { var on = !down.shiftgui; key("shiftgui", on); el.classList.toggle("on", on); }, null]);
   var rmbB = add("rmb", "rmb", "g", 0.85, "R", 2.4, "T0", [function (el) { rmbMode = !rmbMode; el.classList.toggle("on", rmbMode); }, null]);
+  /* extra gui-mode buttons: scrolling, keys for books / text fields / recipe lists */
+  var scrollMode = false, lastX = 0, lastY = 0;
+  function wheel(dy) {
+    var c = cv(); if (!c) return;
+    var ev = new WheelEvent("wheel", { bubbles: true, cancelable: true, view: window, clientX: lastX, clientY: lastY, deltaY: dy, deltaMode: 0 });
+    c.dispatchEvent(ev);
+  }
+  add("wup", "t:▲", "g", 0.7, "R", 3.7, "T1.25", tapBtn(function () { wheel(-100); }));
+  add("wdn", "t:▼", "g", 0.7, "R", 2.85, "T1.25", tapBtn(function () { wheel(100); }));
+  var scrB = add("scr", "t:DRAG SCROLL", "g", 0.7, "R", 2.0, "T1.25", [function (el) { scrollMode = !scrollMode; el.classList.toggle("on", scrollMode); }, null]);
+  add("pgup", "t:PG UP", "g", 0.7, "R", 1.15, "T1.25", tapBtn(function () { tapKey("pgup"); }));
+  add("pgdn", "t:PG DN", "g", 0.7, "R", 0.3, "T1.25", tapBtn(function () { tapKey("pgdn"); }));
+  add("enter", "t:ENTER", "g", 0.7, "R", 3.7, "T2.1", tapBtn(function () { tapKey("enter"); }));
+  add("bksp", "t:BACK SPACE", "g", 0.7, "R", 2.85, "T2.1", tapBtn(function () { tapKey("bksp"); }));
+  add("tab", "t:TAB", "g", 0.7, "R", 2.0, "T2.1", tapBtn(function () { tapKey("tab"); }));
+  add("guiq", "t:DROP", "g", 0.7, "R", 1.15, "T2.1", tapBtn(function () { tapKey("drop"); }));
+  add("guie", "t:E", "g", 0.7, "R", 0.3, "T2.1", tapBtn(function () { tapKey("inv"); }));
+  add("arrl", "t:◀", "g", 0.7, "R", 3.7, "T2.95", tapBtn(function () { tapKey("left"); }));
+  add("arrr", "t:▶", "g", 0.7, "R", 2.85, "T2.95", tapBtn(function () { tapKey("right"); }));
+  add("arru", "t:↑", "g", 0.7, "R", 2.0, "T2.95", tapBtn(function () { tapKey("up"); }));
+  add("arrd", "t:↓", "g", 0.7, "R", 1.15, "T2.95", tapBtn(function () { tapKey("down"); }));
+  /* mode switch, always visible: use it if the buttons ever show the wrong set (e.g. a mod GUI) */
+  add("swap", "t:SWAP", "", 0.6, "L", 0.3, "T2.5", tapBtn(function () { setMode(mode === "gui" ? "play" : "gui"); }));
   /* always */
   var gearB = add("gear", "gear", "", 0.6, "L", 0.3, "T1.6", tapBtn(function () { panel.style.display = panel.style.display === "block" ? "none" : "block"; }));
   var rmbMode = false;
@@ -194,7 +220,7 @@
 
   function layout() {
     var U = u(), W = innerWidth, H = innerHeight;
-    ui.style.setProperty("--op", cfg.opacity / 100);
+    ui.style.setProperty("--op", cfg.opacity / 100); ui.style.setProperty("--u", U + "px");
     ui.classList.toggle("zones", !!cfg.zones);
     buttons.forEach(function (b) {
       var sz = b.size * U, side = b.side;
@@ -258,7 +284,12 @@
       e.preventDefault();
       if (mode === "gui") {
         var n = Object.keys(tr).length;
-        if (n === 0) {
+        if (n === 0 && scrollMode) {
+          tr[t.identifier] = { role: "scroll", ly: t.clientY, acc: 0 };
+          lastX = t.clientX; lastY = t.clientY;
+          mouse("mousemove", t.clientX, t.clientY, 0, 0, 0);
+        } else if (n === 0) {
+          lastX = t.clientX; lastY = t.clientY;
           tr[t.identifier] = { role: "gui", btn: rmbMode ? 2 : 0, lx: t.clientX, ly: t.clientY };
           mouse("mousemove", t.clientX, t.clientY, 0, 0, 0);
           mouse("mousedown", t.clientX, t.clientY, tr[t.identifier].btn);
@@ -285,7 +316,9 @@
     for (var i = 0; i < e.changedTouches.length; i++) {
       var t = e.changedTouches[i], s = tr[t.identifier]; if (!s) continue;
       e.preventDefault();
-      if (s.role === "gui") { s.lx = t.clientX; s.ly = t.clientY; mouse("mousemove", t.clientX, t.clientY, 0, 0, 0); }
+      lastX = t.clientX; lastY = t.clientY;
+      if (s.role === "scroll") { s.acc += s.ly - t.clientY; s.ly = t.clientY; while (Math.abs(s.acc) >= 30) { wheel(s.acc > 0 ? 100 : -100); s.acc -= s.acc > 0 ? 30 : -30; } }
+      else if (s.role === "gui") { s.lx = t.clientX; s.ly = t.clientY; mouse("mousemove", t.clientX, t.clientY, 0, 0, 0); }
       else if (s.role === "stick") stickUpdate(s, t.clientX, t.clientY);
       else if (s.role === "look") {
         var dx = t.clientX - s.x, dy = t.clientY - s.y; s.x = t.clientX; s.y = t.clientY;
