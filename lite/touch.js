@@ -13,6 +13,13 @@
     return;
   }
 
+  /* render at 1x instead of retina: the canvas/GPU memory drops ~4x on an iPad (add ?dpr=1.5 etc. to change) */
+  try {
+    var dm = /[?&]dpr=([0-9.]+)/.exec(location.search), want = dm ? parseFloat(dm[1]) : 1;
+    if (want > 0 && !forced_dpr_done()) Object.defineProperty(window, "devicePixelRatio", { get: function () { return want; }, configurable: true });
+  } catch (e) {}
+  function forced_dpr_done() { return false; }
+
   /* ---------- emulated pointer lock (the game grabs the mouse in-world, releases it in menus) ---------- */
   var lockEl = null, locked = false;
   function lockEvent() { document.dispatchEvent(new Event("pointerlockchange")); setMode(lockEl ? "play" : "gui"); }
